@@ -5,6 +5,9 @@ export const MAX_THEME_BYTES = 16 * 1024;
 const FIELDS = ['id', 'name', 'author', 'version', 'base', 'colors'];
 const UNPRINTABLE = /[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/;
 
+// The app trims what Unicode calls white space, which is not quite what trim() does.
+const SPACE_AROUND = /^\p{White_Space}+|\p{White_Space}+$/gu;
+
 export const isId = id => typeof id === 'string' && id.length <= 40 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id);
 
 /* #rgb, #rgba, #rrggbb or #rrggbbaa, as [r, g, b, alpha from 0 to 1]. */
@@ -77,7 +80,7 @@ export function problem(bytes, folder) {
  const low = unreadable(theme);
  if (low) return `text would be too hard to read: ${low[0]} on ${low[1]}`;
  for (const field of ['name', 'author']) {
-  const value = theme[field].trim();
+  const value = theme[field].replace(SPACE_AROUND, '');
   if (!value || [...value].length > 60 || UNPRINTABLE.test(value)) return `"${field}" has to be 1 to 60 characters, with no invisible ones`;
  }
  if (!/^[A-Za-z0-9.+-]{1,20}$/.test(theme.version)) return '"version" has to be up to 20 letters, digits, dots, + and -';
