@@ -1,6 +1,6 @@
 # Banana themes
 
-Color themes for [Banana](https://github.com/banana-music/banana). Banana lists them under Settings > Appearance > Theme gallery.
+Color themes for [Banana](https://github.com/banana-music/banana). Banana lists them under Settings > Appearance > Theme gallery. The gallery comes with the next Banana version.
 
 <p><img src="themes/harbor/preview.svg" width="240" alt="Harbor"> <img src="themes/grove/preview.svg" width="240" alt="Grove"> <img src="themes/porcelain/preview.svg" width="240" alt="Porcelain"></p>
 
