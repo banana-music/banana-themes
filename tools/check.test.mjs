@@ -37,6 +37,17 @@ test('a theme folder holds a theme and its picture, and nothing else', t => {
  assert.match(gallery(root).problems[0], /does not belong here/);
 });
 
+test('a theme may not take the name of a built-in one', t => {
+ const root = mkdtempSync(join(tmpdir(), 'themes-'));
+ t.after(() => rmSync(root, { recursive: true, force: true }));
+ mkdirSync(join(root, 'themes', 'sea'), { recursive: true });
+ for (const name of ['Banana', ' blackOUT ', 'banana\u0085']) {
+  writeFileSync(join(root, 'themes', 'sea', 'theme.json'), JSON.stringify(theme({ name })));
+  writeFileSync(join(root, 'themes', 'sea', 'preview.svg'), preview(theme({ name })));
+  assert.match(gallery(root).problems.join(), /belongs to Banana/, JSON.stringify(name));
+ }
+});
+
 test('the themes in this repository pass', () => {
  assert.deepEqual(gallery(join(import.meta.dirname, '..')).problems, []);
 });

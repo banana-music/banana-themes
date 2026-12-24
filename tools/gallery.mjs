@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { preview } from './preview.mjs';
-import { MAX_THEME_BYTES, problem } from './rules.mjs';
+import { MAX_THEME_BYTES, problem, trimmed } from './rules.mjs';
 
 const MAX_THEMES = 100;
 const MAX_INDEX_BYTES = 512 * 1024;
@@ -46,7 +46,7 @@ export function gallery(root, { against = '', previews = true } = {}) {
   if (!/^\d{1,6}(\.\d{1,6}){0,3}$/.test(theme.version)) say('"version" has to be numbers with dots, such as 1.0.0, so that Banana can tell which is newer');
   // Banana writes the file out again from the list, a little longer than a tight one.
   if (Buffer.byteLength(JSON.stringify(theme, null, 2)) + 1 > MAX_THEME_BYTES) say('theme.json is too large once written out');
-  const name = theme.name.trim().toLowerCase();
+  const name = trimmed(theme.name).toLowerCase();
   if (name === 'banana' || name === 'blackout') say(`the name "${theme.name}" belongs to Banana itself`);
   if (names.has(name)) say(`the name "${theme.name}" is already used by themes/${names.get(name)}`);
   names.set(name, id);
