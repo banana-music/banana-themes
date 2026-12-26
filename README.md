@@ -11,7 +11,7 @@ Color themes for [Banana](https://github.com/banana-music/banana). Banana lists 
 3. With [Node.js](https://nodejs.org) 22 or later, run `node tools/previews.mjs` to draw `preview.svg`, then `node tools/check.mjs`.
 4. Open a pull request. A maintainer looks at it, and once it is merged the theme is in the gallery.
 
-The check refuses a theme Banana would refuse, such as one with text that is hard to read, and says which color to change. On top of that:
+The check refuses a theme Banana would refuse, such as one with text that is hard to read or a switch that can't be seen, and says which color to change. On top of that:
 
 - The folder holds `theme.json` and `preview.svg`, nothing else.
 - `version` is numbers with dots, such as `1.0.0`. Raise it whenever you change the theme, so people are offered the update.
