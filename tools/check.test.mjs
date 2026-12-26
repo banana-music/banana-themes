@@ -22,6 +22,9 @@ test('each mistake is named', () => {
  assert.match(of(theme({ colors: { '--bg': '#00000080' } })), /--bg has to be solid/);
  assert.match(of(theme({ colors: { '--text': '#0E0D0B' } })), /too hard to read: --text on --bg/);
  assert.match(of(theme({ name: 'a\u202eb' })), /"name"/);
+ assert.match(of(theme({ name: 'a\ud800' })), /"name"/);
+ assert.match(of(theme({ author: '\udc00b' })), /"author"/);
+ assert.equal(of(theme({ name: 'a\ud83c\udf4c' })), null);
  assert.match(of(' '.repeat(17000)), /larger than 16 KB/);
 });
 
@@ -41,7 +44,7 @@ test('a theme may not take the name of a built-in one', t => {
  const root = mkdtempSync(join(tmpdir(), 'themes-'));
  t.after(() => rmSync(root, { recursive: true, force: true }));
  mkdirSync(join(root, 'themes', 'sea'), { recursive: true });
- for (const name of ['Banana', ' blackOUT ', 'banana\u0085']) {
+ for (const name of ['Banana', ' blackOUT ', 'Christmas', 'banana\u0085']) {
   writeFileSync(join(root, 'themes', 'sea', 'theme.json'), JSON.stringify(theme({ name })));
   writeFileSync(join(root, 'themes', 'sea', 'preview.svg'), preview(theme({ name })));
   assert.match(gallery(root).problems.join(), /belongs to Banana/, JSON.stringify(name));
