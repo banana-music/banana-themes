@@ -82,7 +82,8 @@ export function problem(bytes, folder) {
  if (low) return `text would be too hard to read: ${low[0]} on ${low[1]}`;
  for (const field of ['name', 'author']) {
   const value = trimmed(theme[field]);
-  if (!value || [...value].length > 60 || UNPRINTABLE.test(value)) return `"${field}" has to be 1 to 60 characters, with no invisible ones`;
+  // Half a character (a lone surrogate) would make Banana refuse the whole list of themes, not only this one.
+  if (!value || [...value].length > 60 || UNPRINTABLE.test(value) || !value.isWellFormed()) return `"${field}" has to be 1 to 60 characters, with no invisible or broken ones`;
  }
  if (!/^[A-Za-z0-9.+-]{1,20}$/.test(theme.version)) return '"version" has to be up to 20 letters, digits, dots, + and -';
  return null;
