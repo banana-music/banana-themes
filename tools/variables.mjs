@@ -21,7 +21,7 @@ export const VARIABLES = {
  '--hover': [false, 'rgba(245,241,230,.05)', 'rgba(26,24,19,.05)'],
  '--hover2': [false, 'rgba(245,241,230,.09)', 'rgba(26,24,19,.08)'],
  '--scrim': [false, 'rgba(14,13,11,.86)', 'rgba(247,243,234,.9)'],
- '--track-off': [false, '#2C2820', '#D8D0BF'],
+ '--track-off': [false, '#2C2820', '#C9BFAA'],
  '--knob-off': [false, '#D8D2C4', '#FFFFFF'],
  '--knob-on': [false, '#1A1813'],
  '--side-bg': [true, 'var(--bg)', 'var(--s1)'],
