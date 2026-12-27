@@ -2,6 +2,8 @@
 import { LAYERS, SURFACES, TEXTS, VARIABLES } from './variables.mjs';
 
 export const MAX_THEME_BYTES = 16 * 1024;
+// The keyboard outline, the switches and the focused menu item. The numbers are the ones in themes.rs.
+const OUTLINE_CONTRAST = 3, KNOB_CONTRAST = 1.5, HOVER_CONTRAST = 1.1, ACCENT_DISTANCE = 0.07;
 const FIELDS = ['id', 'name', 'author', 'version', 'base', 'colors'];
 const UNPRINTABLE = /[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/;
 
@@ -34,14 +36,42 @@ export function color(name, theme) {
  return other ? color(other[1], theme) : builtIn(value);
 }
 const over = (top, under) => [0, 1, 2].map(i => top[i] * top[3] + under[i] * (1 - top[3]));
-function luminance(rgb) {
- const part = v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
- return 0.2126 * part(rgb[0]) + 0.7152 * part(rgb[1]) + 0.0722 * part(rgb[2]);
-}
+const linear = v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+const luminance = rgb => 0.2126 * linear(rgb[0]) + 0.7152 * linear(rgb[1]) + 0.0722 * linear(rgb[2]);
 const contrast = (a, b) => {
  const [x, y] = [luminance(a), luminance(b)];
  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 };
+/* How different two opaque colors look: the distance between them in OKLab, which counts hue too. */
+export function distance(a, b) {
+ const oklab = color => {
+  const [r, g, bl] = [0, 1, 2].map(i => linear(color[i]));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * bl);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * bl);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * bl);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+   1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+   0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+ };
+ const x = oklab(a), y = oklab(b);
+ return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+}
+/* The first color that would hide the keyboard outline, a switch or the focused menu item somewhere. */
+function hidden(theme) {
+ // A see-through color counts as what is seen on top of what is under it.
+ const seen = (name, under) => over(color(name, theme), under);
+ for (const surface of SURFACES) {
+  const under = color(surface, theme);
+  if (contrast(seen('--ring', under), under) < OUTLINE_CONTRAST) return ['--ring', surface];
+  const accent = seen('--accent', under);
+  if (distance(accent, under) < ACCENT_DISTANCE) return ['--accent', surface];
+  if (contrast(seen('--knob-on', accent), accent) < OUTLINE_CONTRAST) return ['--knob-on', '--accent'];
+  const track = seen('--track-off', under);
+  if (contrast(seen('--knob-off', track), track) < KNOB_CONTRAST) return ['--knob-off', '--track-off over ' + surface];
+  if (contrast(seen('--hover2', under), under) < HOVER_CONTRAST) return ['--hover2', surface];
+ }
+ return null;
+}
 /* The first text color that would be too hard to read somewhere. */
 function unreadable(theme) {
  const of = name => color(name, theme);
@@ -80,6 +110,8 @@ export function problem(bytes, folder) {
  }
  const low = unreadable(theme);
  if (low) return `text would be too hard to read: ${low[0]} on ${low[1]}`;
+ const faint = hidden(theme);
+ if (faint) return `too hard to see: ${faint[0]} on ${faint[1]}`;
  for (const field of ['name', 'author']) {
   const value = trimmed(theme[field]);
   if (!value || [...value].length > 60 || UNPRINTABLE.test(value)) return `"${field}" has to be 1 to 60 characters, with no invisible ones`;

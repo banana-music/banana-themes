@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { gallery } from './gallery.mjs';
 import { preview } from './preview.mjs';
-import { problem } from './rules.mjs';
+import { distance, problem } from './rules.mjs';
 
 const theme = (extra = {}) => ({ id: 'sea', name: 'Sea', author: 'Someone', version: '1.0.0', base: 'dark', colors: { '--accent': '#5FD3C4' }, ...extra });
 const of = (value, folder = 'sea') => problem(Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)), folder);
@@ -23,6 +23,25 @@ test('each mistake is named', () => {
  assert.match(of(theme({ colors: { '--text': '#0E0D0B' } })), /too hard to read: --text on --bg/);
  assert.match(of(theme({ name: 'a\u202eb' })), /"name"/);
  assert.match(of(' '.repeat(17000)), /larger than 16 KB/);
+});
+
+test('a theme may not hide the keyboard outline, a switch or the focused menu item', () => {
+ const hides = colors => of(theme({ colors })) ?? 'accepted';
+ assert.equal(hides({ '--ring': '#24211A' }), 'too hard to see: --ring on --bg');
+ assert.equal(hides({ '--bar-bg': '#000000', '--ring': '#4A4640' }), 'too hard to see: --ring on --bg');
+ assert.equal(hides({ '--knob-on': '#FFD23F' }), 'too hard to see: --knob-on on --accent');
+ assert.equal(hides({ '--knob-on': '#1A181300' }), 'too hard to see: --knob-on on --accent');
+ assert.match(hides({ '--knob-off': '#2C2820' }), /--knob-off on --track-off/);
+ assert.match(hides({ '--knob-off': '#D8D2C400' }), /--knob-off on --track-off/);
+ assert.equal(hides({ '--hover2': '#F5F1E600' }), 'too hard to see: --hover2 on --bg');
+ assert.match(hides({ '--accent': '#24211A', '--on-accent': '#F5F1E6', '--ring': '#FFD23F', '--knob-on': '#F5F1E6' }), /too hard to see: --accent on/);
+ assert.equal(hides({ '--knob-off': '#FFFFFF80' }), 'accepted');
+});
+
+test('colors that differ in hue are far apart', () => {
+ assert.ok(Math.abs(distance([0, 0, 0], [255, 255, 255]) - 1) < 0.001);
+ assert.ok(distance([227, 219, 203], [232, 224, 207]) < 0.02);
+ assert.ok(Math.abs(distance([255, 210, 63], [217, 208, 190]) - 0.137) < 0.001);
 });
 
 test('a theme folder holds a theme and its picture, and nothing else', t => {
