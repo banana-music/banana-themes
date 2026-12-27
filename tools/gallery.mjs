@@ -47,7 +47,7 @@ export function gallery(root, { against = '', previews = true } = {}) {
   // Banana writes the file out again from the list, a little longer than a tight one.
   if (Buffer.byteLength(JSON.stringify(theme, null, 2)) + 1 > MAX_THEME_BYTES) say('theme.json is too large once written out');
   const name = trimmed(theme.name).toLowerCase();
-  if (name === 'banana' || name === 'blackout') say(`the name "${theme.name}" belongs to Banana itself`);
+  if (name === 'banana' || name === 'blackout' || name === 'christmas') say(`the name "${theme.name}" belongs to Banana itself`);
   if (names.has(name)) say(`the name "${theme.name}" is already used by themes/${names.get(name)}`);
   names.set(name, id);
   if (previews) {
